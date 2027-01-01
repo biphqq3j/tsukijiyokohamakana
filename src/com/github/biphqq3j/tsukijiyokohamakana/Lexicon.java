@@ -34,6 +34,11 @@ final class Lexicon {
         }
     }
 
+    String suggestion(String reading) {
+        List<String> values = words.get(reading);
+        return values == null ? "" : values.get(0);
+    }
+
     List<String> candidates(String reading) {
         LinkedHashSet<String> results = new LinkedHashSet<>();
         List<String> exact = words.get(reading);

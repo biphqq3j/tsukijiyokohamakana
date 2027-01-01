@@ -54,9 +54,17 @@ final class Engine {
     long expires() { return tap < 0 ? 0 : deadline; }
     String current() { return converting() ? options.get(choice) : reading; }
     String label() { return mode == Mode.KANA ? "かな" : mode == Mode.NUMBER ? "数字" : upper ? "ABC" : "abc"; }
+    String preview() {
+        if (converting()) return (choice + 1) + "/" + options.size() + "　" + current();
+        if (first >= 0) return reading + "  " + first + "→" + PAIRS[first].substring(0, 5);
+        if (mode != Mode.KANA || reading.isEmpty()) return hint();
+        String candidate = reading.length() == 1 ? "" : dict.suggestion(reading);
+        return candidate.isEmpty() ? reading + "　↓変換" : reading + "　↓" + candidate;
+    }
+
     String hint() {
         if (first >= 0) return first + " → " + PAIRS[first];
-        if (converting()) return "↕ " + (choice + 1) + "/" + options.size() + "  " + current();
+        if (converting()) return "↕ " + (choice + 1) + "/" + options.size();
         if (mode == Mode.LATIN && tap >= 0) return current() + "   " + TAPS[tap];
         return mode == Mode.KANA ? (active() ? "↑↓ 変換　決定で確定" : "２打　＃ 文字種")
                 : mode == Mode.LATIN ? "連打　＊ 大小　→ 次" : "１打　＃ かな";
@@ -148,7 +156,7 @@ final class Engine {
     private void cycle(int direction) {
         if (options == null) {
             options = dict.candidates(reading);
-            choice = direction > 0 ? 0 : options.size() - 1;
+            choice = 0;
         } else {
             choice = (choice + direction + options.size()) % options.size();
         }

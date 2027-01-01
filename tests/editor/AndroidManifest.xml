@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.offline.editor">
+    <uses-sdk android:minSdkVersion="22" android:targetSdkVersion="34"/>
+    <application android:label="Editor fixture" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".Field" android:exported="true" android:windowSoftInputMode="adjustResize"/>
+    </application>
+</manifest>

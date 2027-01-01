@@ -21,14 +21,15 @@ public final class Practice extends Paper implements Engine.Editor {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         input = new Engine(this, Offline.load(this));
-        title("練習帳", "設定は変わりません　戻ると消去");
-        paper = label("", 22, INK, 0xffffffff, 12);
+        title("練習帳");
+        paper = label("", 21, INK, 10);
         paper.setMinLines(2);
         content.addView(paper);
-        strip = label("", 15, CREAM, INK, 8);
+        divider();
+        strip = label("", 15, INK, 6);
         content.addView(strip);
-        content.addView(label("「かな」を打つ", 16, RED, CREAM, 8));
-        content.addView(label("２ → １  か　　５ → １  な\n↓ で変換　上下で選び 決定\n\n＊ 小書き・濁点・半濁点／大小\n＃ かな → 英字 → 数字\n英字は連打　右で次の文字へ\n左で１字戻る　右上で空白・変換\n左下で削除　右下で入力方法切替\n\n＃長押しでも入力方法を切替", 14, INK, CREAM, 2));
+        divider();
+        content.addView(label("２ → １  か　　５ → １  な\n上下で変換　決定で確定\n＊ 小書き・濁点・大小\n＃ かな・英字・数字\nクリアで削除", 14, MUTED, 10));
     }
 
     @Override protected void onResume() { super.onResume(); tick(); }
@@ -45,7 +46,7 @@ public final class Practice extends Paper implements Engine.Editor {
         paper.setText(sample.length() == 0 && input.current().isEmpty() ? "ここで練習" :
                 sample.toString() + (input.current().isEmpty() ? "" : "〔" + input.current() + "〕"));
         paper.setTextColor(sample.length() == 0 && input.current().isEmpty() ? MUTED : INK);
-        strip.setText(input.label() + "  │  " + input.hint());
+        strip.setText(input.label() + "　" + input.hint());
         guide.show(getWindow(), input.pending() ? "取消" : input.active() ? "確定" : "",
                 "字種", input.pending() ? "" : input.active() && input.mode() == Engine.Mode.KANA
                 ? "変換" : "空白", "削除", "IME");
@@ -54,8 +55,10 @@ public final class Practice extends Paper implements Engine.Editor {
     @Override public boolean onKeyDown(int code, KeyEvent e) {
         if (!Handset.plain(e)) return super.onKeyDown(code, e);
         int d = Handset.digit(code);
-        Engine.Key action = Handset.action(code, input.active());
+        Engine.Key action = Handset.action(code, input.active(), android.os.Build.MODEL, e.getScanCode());
         if (d < 0 && action == null && code != Handset.HASH) return super.onKeyDown(code, e);
+        if (code == KeyEvent.KEYCODE_BACK && !input.active() && sample.length() == 0)
+            return super.onKeyDown(code, e);
         if (e.getRepeatCount() > 0) return true;
         if (d >= 0) input.digit(d, SystemClock.uptimeMillis());
         else if (code == Handset.HASH) hash = true;
