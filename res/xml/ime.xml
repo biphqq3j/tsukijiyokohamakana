@@ -1,0 +1,5 @@
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.github.biphqq3j.tsukijiyokohamakana.Home">
+    <subtype android:imeSubtypeLocale="ja_JP" android:imeSubtypeMode="keyboard"
+        android:label="@string/app_name" android:isAsciiCapable="true"/>
+</input-method>

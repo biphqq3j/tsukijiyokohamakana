@@ -1,0 +1,25 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.github.biphqq3j.tsukijiyokohamakana" android:versionCode="1" android:versionName="0.1.0">
+    <uses-sdk android:minSdkVersion="22" android:targetSdkVersion="34"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <application android:label="@string/app_name" android:icon="@drawable/line"
+        android:theme="@style/Theme" android:allowBackup="false"
+        android:usesCleartextTraffic="false" android:supportsRtl="false">
+        <activity android:name=".Home" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".Practice" android:exported="false" android:excludeFromRecents="true"/>
+        <activity android:name=".Guide" android:exported="false"/>
+        <activity android:name=".Pad" android:exported="false" android:excludeFromRecents="true"/>
+        <service android:name=".KanaService" android:permission="android.permission.BIND_INPUT_METHOD"
+            android:exported="true" android:theme="@android:style/Theme.InputMethod">
+            <intent-filter>
+                <action android:name="android.view.InputMethod"/>
+            </intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/ime"/>
+        </service>
+    </application>
+</manifest>
