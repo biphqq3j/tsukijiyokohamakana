@@ -6,7 +6,7 @@ KYF33で使えるポケベル式入力アプリ。以前使っていたAndroid�
 
 **v0.2.0 は試用版です。** KYF33のメモ帳で本文表示、確定後の削除、全画面の終了を確認しました。元の入力方法は有効なまま残してください。タッチ操作しかできない端末には向きません。
 
-[署名済みAPK](https://github.com/biphqq3j/tsukijiyokohamakana/releases/download/v0.2.0/tsukijiyokohamakana.apk) ・ [リリースと照合用SHA-256](https://github.com/biphqq3j/tsukijiyokohamakana/releases/tag/v0.2.0) ・ [権利調査と辞書の出典](docs/RIGHTS.md) ・ [ビルドと試験](CONTRIBUTING.md)
+ ・ [リリースと照合用SHA-256](https://github.com/biphqq3j/tsukijiyokohamakana/releases/tag/v0.2.0) ・ [権利調査と辞書の出典](docs/RIGHTS.md) ・ [ビルドと試験](CONTRIBUTING.md)
 
 ## 最初に戻し方を確認
 
