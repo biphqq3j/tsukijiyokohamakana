@@ -24,6 +24,10 @@ final class Handset {
                 || code == KeyEvent.KEYCODE_SOFT_LEFT || code == KeyEvent.KEYCODE_SOFT_RIGHT;
     }
 
+    static boolean resumesInput(int code) {
+        return digit(code) >= 0 || code == HASH || code == KeyEvent.KEYCODE_STAR;
+    }
+
     static boolean localKeys(String model, boolean extracted, boolean basic) {
         return extracted && !basic && "KYF33".equalsIgnoreCase(model);
     }

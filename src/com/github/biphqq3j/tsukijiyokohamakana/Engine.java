@@ -16,6 +16,8 @@ final class Engine {
 
     static final long TAP_MS = 850;
     private static final int LIMIT = 48;
+    // Selected by explicit key presses only. Each entry is a single BMP character.
+    static final String MARKS = "、。！？・…ー〜「」（）『』【】：；／＆％＠＃＊＋－＝※☆♪";
     // Index by first key, then by second key in the order 1..9,0.
     static final String[] PAIRS = {
         "わをん゛゜67890", "あいうえおABCDE", "かきくけこFGHIJ",
@@ -37,6 +39,7 @@ final class Engine {
     private final Lexicon dict;
     private Mode mode = Mode.KANA;
     private int first = -1, tap = -1, count, choice;
+    private int mark = -1;
     private long deadline;
     private boolean upper;
     private String reading = "";
@@ -50,11 +53,23 @@ final class Engine {
     Mode mode() { return mode; }
     boolean active() { return first >= 0 || !reading.isEmpty(); }
     boolean converting() { return options != null; }
+    boolean choosingMark() { return mark >= 0; }
     boolean pending() { return first >= 0; }
     long expires() { return tap < 0 ? 0 : deadline; }
     String current() { return converting() ? options.get(choice) : reading; }
-    String label() { return mode == Mode.KANA ? "かな" : mode == Mode.NUMBER ? "数字" : upper ? "ABC" : "abc"; }
+    String label() {
+        if (choosingMark()) return "記号";
+        return mode == Mode.KANA ? "かな" : mode == Mode.NUMBER ? "数字" : upper ? "ABC" : "abc";
+    }
+
+    String rightSoftKey() {
+        if (pending()) return "";
+        if (choosingMark()) return "次";
+        return mode == Mode.KANA && active() ? "変換" : "空白";
+    }
+
     String preview() {
+        if (choosingMark()) return hint();
         if (converting()) return (choice + 1) + "/" + options.size() + "　" + current();
         if (first >= 0) return reading + "  " + first + "→" + PAIRS[first].substring(0, 5);
         if (mode != Mode.KANA || reading.isEmpty()) return hint();
@@ -63,10 +78,11 @@ final class Engine {
     }
 
     String hint() {
+        if (choosingMark()) return current() + "　＊↓ 次　↑ 前　決定 確定";
         if (first >= 0) return first + " → " + PAIRS[first];
         if (converting()) return "↕ " + (choice + 1) + "/" + options.size();
         if (mode == Mode.LATIN && tap >= 0) return current() + "   " + TAPS[tap];
-        return mode == Mode.KANA ? (active() ? "↑↓ 変換　決定で確定" : "２打　＃ 文字種")
+        return mode == Mode.KANA ? (active() ? "↑↓ 変換　決定で確定" : "２打　＊ 記号　＃ 字種")
                 : mode == Mode.LATIN ? "連打　＊ 大小　→ 次" : "１打　＃ かな";
     }
 
@@ -77,7 +93,7 @@ final class Engine {
     }
 
     private void clear() {
-        first = tap = -1;
+        first = tap = mark = -1;
         reading = "";
         options = null;
         deadline = 0;
@@ -111,7 +127,7 @@ final class Engine {
             if (upper) reading = reading.toUpperCase(Locale.ROOT);
             out.compose(reading);
         } else {
-            if (converting()) finish();
+            if (converting() || choosingMark()) finish();
             if (first < 0) {
                 first = d;
                 return;
@@ -153,6 +169,12 @@ final class Engine {
         }
     }
 
+    private void stepMark(int direction) {
+        mark = (mark + direction + MARKS.length()) % MARKS.length();
+        reading = String.valueOf(MARKS.charAt(mark));
+        out.compose(reading);
+    }
+
     private void cycle(int direction) {
         if (options == null) {
             options = dict.candidates(reading);
@@ -182,13 +204,17 @@ final class Engine {
                         reading = upper ? reading.toUpperCase(Locale.ROOT) : reading.toLowerCase(Locale.ROOT);
                         out.compose(reading);
                     }
-                } else if (mode == Mode.KANA) modify('*');
-                else out.commit("*");
+                } else if (mode == Mode.KANA) {
+                    if (!active() || choosingMark()) stepMark(1);
+                    else modify('*');
+                } else out.commit("*");
                 break;
             case PREVIOUS:
             case NEXT:
             case SPACE:
-                if (key == Key.SPACE && (mode != Mode.KANA || !active())) {
+                if (choosingMark()) {
+                    stepMark(key == Key.PREVIOUS ? -1 : 1);
+                } else if (key == Key.SPACE && (mode != Mode.KANA || !active())) {
                     finish();
                     out.commit(" ");
                 } else if (first >= 0) {

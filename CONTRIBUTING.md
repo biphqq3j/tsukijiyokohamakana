@@ -22,7 +22,7 @@ Javaソースは [src/com/github/biphqq3j/tsukijiyokohamakana](src/com/github/bi
 
 | ファイル | 役割 |
 | --- | --- |
-| Engine.java | Androidに依存しないキー入力、未確定文字、モード、連打の期限。期限は呼び出し側の単調増加時計を使う |
+| Engine.java | Androidに依存しないキー入力、未確定文字、モード、記号選択、英字連打の期限。期限は呼び出し側の単調増加時計を使う |
 | Lexicon.java | 読みの完全一致と短文の簡易変換。小書きは手動のみ。未登録部分を保持し、既知の長い読みを優先 |
 | Targets.java | 対象外の入力欄、本文表示の選択と終了直後の再表示防止。全アプリの一覧は取得しない |
 | Handset.java | キーコード、機種ごとのクリア判定と端末固有のガイド |
@@ -51,13 +51,21 @@ cmp assets/joyo.txt build/regenerated.txt
 
 KYF33のクリアは `KEYCODE_BACK` とスキャンコード355の組です。入力先が先に処理する場合に備え、KYF33の全画面編集時のみ、[IMEのウィンドウにフォーカスを移し、入力対象を元のアプリに保ちます](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#FLAG_ALT_FOCUSABLE_IM)。「周辺キー」を「入力先を優先」にするとこの経路を無効化できます。機種追加時は戻るキーの誤削除や、ウィンドウを閉じた後にフォーカスが戻るかも確認してください。
 
-全画面で未確定文字がないときの決定はキーを離した時点で [requestHideSelf](https://developer.android.com/reference/android/inputmethodservice/InputMethodService#requestHideSelf(int)) を呼びます。入力先の完了・保存・送信処理は呼びません。フォーカスが戻った直後に同じアプリの同じ欄が再表示を求めた場合、1.2秒間はその要求を抑えます。文字キーや＃で直ちに再開できます。
+全画面で未確定文字がないときの決定はキーを離した時点で [requestHideSelf](https://developer.android.com/reference/android/inputmethodservice/InputMethodService#requestHideSelf(int)) を呼びます。入力先の完了・保存・送信処理は呼びません。フォーカスが戻った直後に同じアプリの同じ欄が再表示を求めた場合、1.2秒間はその要求を抑えます。数字キー・＊・＃で直ちに再開できます。
+
+＊は `Handset.action` で `Engine.Key.CHANGE` に対応付けます。かなの入力待ちでは `Engine.MARKS` の先頭から1文字ずつ選び、読みの入力中は `modify` で末尾のかなを変更します。1打目だけの状態や変換候補の選択中は＊で状態を変えません。記号選択にタイマーは使いません。配列を変更する際は、1記号がUTF-16の1単位に収まることを確認し、READMEと `tests/Checks.java` も更新してください。
 
 別アプリとして配布する場合はJavaのパッケージ名とディレクトリ、Manifest、`res/xml/ime.xml`、`tools/env.sh`、テスト、表示名、配布リンクを変更し、独自の署名鍵を作成します。MITの表示を維持し、第三者の登録商標やメーカー資産を持ち込まないでください。
 
 ## 検証範囲
 
-v0.2.0 の確認範囲です。
+### v0.3.0
+
+- Javaの検査959項目、辞書形式、オフライン方針、API 22向けコンパイル、配布APKのv1・v2・v3署名と要求権限なしを確認しました。30種類の記号の順序、前後への移動、取消、確定、次の文字への移行、除外キーを検査します。
+- 機内モードでWi-Fiを切ったAndroid API 37エミュレーターで、試験用アプリの全画面、通常、未確定文字を受け付けない欄、英字開始の欄を確認しました。「仮名。」と「が、ぱ。」の入力、記号の取消、確定後の終了と＊による再開を試しました。
+- KYF33で上書きインストール、入力方法の維持、配布用APKとの一致を確認しました。実機への自動キー送信は行いません。
+
+### v0.2.0
 
 - Javaの検査750項目、辞書形式、権限とオフライン方針、API 22向けコンパイル、APKのv1・v2・v3署名を確認しました。
 - KYF33（Android 5.1）で上書きインストール、入力方法の選択と元のIMEの維持、メモ帳での未確定・確定後の本文表示と物理クリアキーによる確定後の削除、確定後の決定で元の画面に戻って全画面が再表示されないことを確認しました。

@@ -22,6 +22,7 @@ public final class Checks implements Engine.Editor {
         t.dictionary.read(new FileInputStream("assets/joyo.txt"));
         t.kana();
         t.conversion();
+        t.marks();
         t.latin();
         t.targets();
         t.keys();
@@ -122,6 +123,57 @@ public final class Checks implements Engine.Editor {
         deletes = 0;
     }
 
+    private void marks() {
+        restart();
+        String expected = "、。！？・…ー〜「」（）『』【】：；／＆％＠＃＊＋－＝※☆♪";
+        eq(Engine.MARKS, expected);
+        for (int i = 0; i < expected.length(); i++) {
+            check(ime.press(CHANGE));
+            String one = expected.substring(i, i + 1);
+            eq(preedit, one);
+            check(ime.choosingMark() && ime.active() && !ime.converting());
+            check(ime.preview().contains(one));
+            eq(result, "");
+        }
+        eq(ime.expires(), 0L);
+        ime.press(NEXT); eq(preedit, "、");
+        ime.press(PREVIOUS); eq(preedit, "♪");
+        ime.press(SPACE); eq(preedit, "、");
+        ime.timeout(5000); eq(preedit, "、");
+        ime.press(ACCEPT); eq(result, "、");
+        check(!ime.active() && !ime.choosingMark());
+        ime.press(CHANGE); ime.press(CHANGE); ime.press(RIGHT);
+        eq(result, "、。");
+        for (Engine.Key cancel : new Engine.Key[]{LEFT, CANCEL, DELETE}) {
+            ime.press(CHANGE); ime.press(NEXT); ime.press(cancel);
+            eq(result, "、。"); eq(preedit, ""); eq(deletes, 0);
+            check(!ime.active() && !ime.choosingMark());
+        }
+        restart();
+        ime.digit(2, 0); ime.press(CHANGE);
+        check(ime.pending() && !ime.choosingMark());
+        ime.digit(1, 0); ime.press(CHANGE); eq(preedit, "が");
+        ime.press(CHANGE); pair(5, 1);
+        ime.press(CHANGE); eq(preedit, "かな");
+        ime.press(NEXT); ime.press(CHANGE); eq(preedit, "仮名");
+        check(ime.converting() && !ime.choosingMark());
+        ime.press(ACCEPT); ime.press(CHANGE);
+        eq(ime.rightSoftKey(), "次"); eq(ime.label(), "記号");
+        ime.digit(6, 0); check(ime.pending()); eq(result, "仮名、");
+        ime.digit(1, 0); ime.press(CHANGE); ime.press(CHANGE); eq(preedit, "ぱ");
+        ime.press(ACCEPT); ime.press(CHANGE); ime.press(CHANGE); ime.press(ACCEPT);
+        eq(result, "仮名、ぱ。");
+        restart();
+        ime.press(CHANGE); ime.press(MODE); eq(result, "、");
+        ime.press(CHANGE); ime.digit(2, 0); eq(preedit, "A");
+        ime.press(MODE); ime.press(CHANGE); eq(result, "、A*");
+        restart();
+        int before = pickers;
+        ime.press(CHANGE); ime.press(SWITCH); eq(result, "、"); eq(pickers, before + 1);
+        ime.press(CHANGE); restart(); check(!ime.choosingMark());
+        ime.press(CHANGE); eq(preedit, "、");
+    }
+
     private void latin() {
         restart();
         ime.press(MODE);
@@ -208,7 +260,15 @@ public final class Checks implements Engine.Editor {
                 KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_CONTACTS, KeyEvent.KEYCODE_APP_SWITCH}) {
             check(Handset.action(code, true) == null && Handset.action(code, false) == null);
             check(Handset.digit(code) < 0 && code != Handset.HASH);
+            check(!Handset.resumesInput(code));
         }
+        check(Handset.resumesInput(KeyEvent.KEYCODE_STAR));
+        check(Handset.resumesInput(KeyEvent.KEYCODE_POUND));
+        check(Handset.resumesInput(KeyEvent.KEYCODE_2));
+        check(!Handset.resumesInput(KeyEvent.KEYCODE_BACK));
+        check(!Handset.resumesInput(KeyEvent.KEYCODE_DPAD_CENTER));
+        eq(Handset.action(KeyEvent.KEYCODE_STAR, false), CHANGE);
+        eq(Handset.action(KeyEvent.KEYCODE_STAR, true), CHANGE);
         check(Handset.action(KeyEvent.KEYCODE_BACK, false) == null);
         eq(Handset.action(KeyEvent.KEYCODE_BACK, true), CANCEL);
         eq(Handset.action(KeyEvent.KEYCODE_CLEAR, false), DELETE);

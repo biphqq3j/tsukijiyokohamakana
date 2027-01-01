@@ -122,7 +122,8 @@ public final class KanaService extends InputMethodService implements Engine.Edit
 
     private void showDone() {
         if (strip == null || !isInputViewShown() || !isExtractViewShown()) return;
-        strip.setText(engine.label() + "　決定 終了　クリア 削除");
+        String marks = engine.mode() == Engine.Mode.KANA ? "　＊ 記号" : "";
+        strip.setText(engine.label() + marks + "　決定 終了　クリア 削除");
         strip.setVisibility(View.VISIBLE);
         handset.show(getWindow().getWindow(), "終了", "字種", "空白", "削除", "IME");
     }
@@ -216,7 +217,7 @@ public final class KanaService extends InputMethodService implements Engine.Edit
         if (!Handset.plain(e)) return false;
         if (exit.returned()) {
             // Navigation, Clear and application shortcuts belong to the host again.
-            if (Handset.digit(code) < 0 && code != Handset.HASH) return false;
+            if (!Handset.resumesInput(code)) return false;
             exit.resume();
         }
         if (basic && Handset.corner(code)) return false;
@@ -329,12 +330,12 @@ public final class KanaService extends InputMethodService implements Engine.Edit
         if (strip == null) return;
         strip.setVisibility(View.VISIBLE);
         String center = engine.pending() ? "取消" : engine.active() ? "確定" : "";
-        String convert = engine.mode() == Engine.Mode.KANA && engine.active() ? "変換" : "空白";
         boolean nativeGuide = handset.show(getWindow().getWindow(), center, "字種",
-                engine.pending() ? "" : convert, "削除", "IME");
+                engine.rightSoftKey(), "削除", "IME");
         String detail = engine.preview();
         if (!nativeGuide && !engine.active()) {
-            detail = engine.mode() == Engine.Mode.LATIN ? "＊ 大小　＃長押し 切替" : "＃ 字種　長押し 切替";
+            detail = engine.mode() == Engine.Mode.KANA ? "＊ 記号　＃ 字種　長押し 切替"
+                    : engine.mode() == Engine.Mode.LATIN ? "＊ 大小　＃長押し 切替" : "＃ 字種　長押し 切替";
         }
         strip.setText(engine.label() + "　" + detail);
     }
@@ -342,6 +343,8 @@ public final class KanaService extends InputMethodService implements Engine.Edit
     @Override public void compose(String text) {
         InputConnection c = getCurrentInputConnection();
         if (buffered || rejected || c == null) return;
+        // Keep a selection intact if the user only previews a mark and cancels.
+        if (engine.choosingMark() && !editorComposing && hasSelection()) return;
         if (c.setComposingText(text, 1)) {
             editorComposing = true;
         } else {
@@ -359,10 +362,14 @@ public final class KanaService extends InputMethodService implements Engine.Edit
 
     @Override public void deleteOne() { erase(); }
 
+    private boolean hasSelection() {
+        return anchor >= 0 && cursor >= 0 && anchor != cursor;
+    }
+
     private boolean erase() {
         InputConnection c = getCurrentInputConnection();
         if (c == null) return false;
-        if (anchor >= 0 && cursor >= 0 && anchor != cursor) {
+        if (hasSelection()) {
             c.commitText("", 1);
             return true;
         }

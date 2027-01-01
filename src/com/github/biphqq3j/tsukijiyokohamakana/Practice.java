@@ -29,7 +29,7 @@ public final class Practice extends Paper implements Engine.Editor {
         strip = label("", 15, INK, 6);
         content.addView(strip);
         divider();
-        content.addView(label("２ → １  か　　５ → １  な\n上下で変換　決定で確定\n＊ 小書き・濁点・大小\n＃ かな・英字・数字\nクリアで削除", 14, MUTED, 10));
+        content.addView(label("２ → １  か　　５ → １  な\n上下で変換　決定で確定\n＊ 入力中は小書き・濁点など\n＊ 確定後は 、。！？ など\n＃ かな・英字・数字\nクリアで削除", 14, MUTED, 10));
     }
 
     @Override protected void onResume() { super.onResume(); tick(); }
@@ -48,8 +48,7 @@ public final class Practice extends Paper implements Engine.Editor {
         paper.setTextColor(sample.length() == 0 && input.current().isEmpty() ? MUTED : INK);
         strip.setText(input.label() + "　" + input.hint());
         guide.show(getWindow(), input.pending() ? "取消" : input.active() ? "確定" : "",
-                "字種", input.pending() ? "" : input.active() && input.mode() == Engine.Mode.KANA
-                ? "変換" : "空白", "削除", "IME");
+                "字種", input.rightSoftKey(), "削除", "IME");
     }
 
     @Override public boolean onKeyDown(int code, KeyEvent e) {
