@@ -6,8 +6,6 @@
 
 明治2年、東京の築地運上所と横浜裁判所を結ぶ電信線の架設が進みました。これらの地名から「築地横浜かな」としました。[郵政博物館の研究紀要](https://www.postalmuseum.jp/publication/research/research_14_all.pdf#page=54)と[アジア歴史資料センターの解説](https://jacar.go.jp/exhibition/glossary/term3/0010-0080-0040-0010-0210.html)を参照しました。
 
-当初検討した英字名は、[同方式の既存Androidアプリの発表](https://www.prerele.com/releases/detail/6608)と重なったため採用していません。表示名、パッケージ末尾、リポジトリ名、配布ファイル名を別の名称に統一しました。
-
 ### 日本の商標
 
 [J-PlatPat 商標検索](https://www.j-platpat.inpit.go.jp/t0100)で対象を「出願・登録情報」とし、以下を個別に検索しました。空白区切りは同じ欄でのOR条件です。
